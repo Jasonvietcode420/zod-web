@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0d0a0d">
+    <title>ZOD</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0a0d; touch-action: none;
+        -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+      #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #0d0a0d; }
+      #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 14px; color: #ebe0cc; font: 600 14px/1.3 system-ui, sans-serif; letter-spacing: .08em; }
+      #loading h1 { margin: 0; font: 700 34px/1 Georgia, serif; letter-spacing: .3em; color: #ebe0cc; }
+      #bar { width: 220px; height: 4px; background: #2a2226; border-radius: 2px; overflow: hidden; }
+      #fill { width: 0; height: 100%; background: #b8121a; transition: width .2s; }
+      #rotate { display: none; position: fixed; inset: 0; align-items: center; justify-content: center; text-align: center;
+        padding: 24px; background: rgba(13,10,13,.92); color: #ebe0cc; font: 600 16px/1.4 system-ui, sans-serif; z-index: 5; }
+      @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
+      #error { display: none; position: fixed; left: 12px; right: 12px; bottom: 12px; padding: 10px; background: #5a0d12;
+        color: #fff; font: 13px system-ui, sans-serif; border-radius: 8px; z-index: 6; }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loading"><h1>ZOD</h1><div id="bar"><div id="fill"></div></div><div id="pct">0%</div></div>
+    <div id="rotate">Turn your phone sideways to play.</div>
+    <div id="error"></div>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+      var config = {
+        dataUrl: "Build/Web.data.unityweb",
+        frameworkUrl: "Build/Web.framework.js.unityweb",
+        codeUrl: "Build/Web.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "ZOD",
+        productVersion: "0.1.0",
+        matchWebGLToCanvasSize: true,
+        // Render at CSS size. A higher ratio made Unity's screen size drift from the canvas after input on
+        // high-density screens (HUD cut off). Sharper rendering can come back once that is understood.
+        devicePixelRatio: 1,
+        showBanner: function (msg, type) {
+          if (type !== "error") return;
+          var e = document.querySelector("#error"); e.textContent = msg; e.style.display = "block";
+        }
+      };
+      var script = document.createElement("script");
+      script.src = "Build/Web.loader.js";
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (p) {
+          var pct = Math.round(p * 100);
+          document.querySelector("#fill").style.width = pct + "%";
+          document.querySelector("#pct").textContent = pct + "%";
+        }).then(function () {
+          document.querySelector("#loading").remove();
+          canvas.focus();
+        }).catch(function (message) { config.showBanner(String(message), "error"); });
+      };
+      document.body.appendChild(script);
+      document.addEventListener("pointerdown", function () { canvas.focus(); });
+      // Keep game keys from scrolling or moving focus out of the page.
+      window.addEventListener("keydown", function (e) {
+        if ([" ", "Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].indexOf(e.key) >= 0) e.preventDefault();
+      }, { passive: false });
+    </script>
+  </body>
+</html>
